@@ -1,3 +1,5 @@
+import re
+
 from services.app_exceptions import EmptyInputError, InputTooLongError
 
 def validate_user_input(text: str, max_length: int = 1000) -> str:
@@ -12,14 +14,31 @@ def validate_user_input(text: str, max_length: int = 1000) -> str:
     
     return cleaned_text
 
-def format_promt(validated_text: str, persons: str, output_format: str) -> str:
+def format_prompt(validated_text: str, persons: str, output_format: str) -> str:
     """ Формирование промта к ИИ на основе ввода пользователя """
 
     if output_format == "Список продуктов":
-        output: str = "Каждый ингридиент и его количество выводи по строчно"
+        output: str = "Каждый ингредиент и его количество выводи с новой строки в виде маркированного списка."
     else:
-        output: str = "Каждый ингридиент и его количество выводи по строчно и добавь короткие шаги приготовления(5-8 шагов)"
+        output: str = "Каждый ингредиент и его количество выводи построчно в виде маркированного списка и добавь короткие шаги приготовления (5-8 шагов)."
 
-    promt: str = f"Напиши список ингридиентов по запросу {validated_text}.\nРассчитай количество ингридиентов на {persons} персон.\n{output}"
+    prompt: str = f"Напиши список ингредиентов по запросу: {validated_text}.\nРассчитай количество ингредиентов на {persons} персон.\n{output}"
 
-    return promt
+    return prompt
+
+def post_process(result: str) -> str:
+    """ Постобработка ответа """
+
+    processed_text: str = result.strip()
+
+    processed_text: str = re.sub(r'\n{3,}', '\n\n', processed_text)
+
+    lines = processed_text.split('\n')
+    lines = [line.strip() for line in lines]
+    processed_text = '\n'.join(lines)
+
+    if not processed_text:
+        return str("Вы ввели некорректный запрос, попробуйте ввести новый")
+    
+    return processed_text
+    

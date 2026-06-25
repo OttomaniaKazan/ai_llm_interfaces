@@ -4,11 +4,11 @@ import logging
 
 from pathlib import Path
 
-from ui.recipe_app import _setup_logging
+from services.logging_config import setup_logging
 
 def run_app() -> None:
 
-    _setup_logging()
+    setup_logging()
 
     logger: logging.Logger = logging.getLogger(__name__)
 
